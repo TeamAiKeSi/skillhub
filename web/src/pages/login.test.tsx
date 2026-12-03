@@ -174,6 +174,18 @@ describe('LoginPage', () => {
     expect(screen.getByText('비활성화된 계정입니다')).toBeTruthy()
   })
 
+  it('shows a retry message for a failed Volcengine callback', () => {
+    authMethodsFixture.reason = 'volcengineSignInFailed'
+    render(<LoginPage />)
+    expect(screen.getByRole('alert').textContent).toBe('login.volcengineSignInFailed')
+  })
+
+  it('shows how to continue when Volcengine sign-in is unavailable', () => {
+    authMethodsFixture.reason = 'volcengineUnavailable'
+    render(<LoginPage />)
+    expect(screen.getByRole('alert').textContent).toBe('login.volcengineUnavailable')
+  })
+
   it('prompts the user to retry organization login after an unavailable callback', () => {
     authMethodsFixture.enterpriseEnabled = true
     authMethodsFixture.enterpriseError = 'unavailable'

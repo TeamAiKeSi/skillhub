@@ -191,7 +191,7 @@ public class OAuthLoginFlowService {
         return value instanceof String str ? OAuthLoginRedirectSupport.sanitizeReturnTo(str) : null;
     }
 
-    public String resolveFailureRedirect(AuthenticationException exception, String returnTo) {
+    public String resolveFailureRedirect(HttpServletRequest request, AuthenticationException exception, String returnTo) {
         if (exception instanceof AccountPendingException) {
             return "/pending-approval";
         }
@@ -203,9 +203,16 @@ public class OAuthLoginFlowService {
         if (exception instanceof OAuthIdentityCoreException) {
             return "/access-denied";
         }
+        boolean volcengineCallback = request.getRequestURI().equals(
+                request.getContextPath() + "/login/oauth2/code/" + VolcengineSupabaseProvider.ID);
+        boolean consentDenied = volcengineCallback && "access_denied".equals(request.getParameter("error"));
         if (exception instanceof OAuth2AuthenticationException oauth2Exception
-                && "access_denied".equals(oauth2Exception.getError().getErrorCode())) {
+                && "access_denied".equals(oauth2Exception.getError().getErrorCode()) && !consentDenied) {
             return "/access-denied";
+        }
+        if (volcengineCallback) {
+            String retry = "/login?reason=volcengineSignInFailed";
+            return returnTo == null ? retry : retry + "&returnTo=" + URLEncoder.encode(returnTo, StandardCharsets.UTF_8);
         }
         if (returnTo != null) {
             return "/login?returnTo=" + URLEncoder.encode(returnTo, StandardCharsets.UTF_8);

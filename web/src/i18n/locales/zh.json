@@ -499,6 +499,8 @@
     "tabEnterprise": "组织登录",
     "tabPersonal": "个人登录",
     "loginMode": "登录方式",
+    "volcengineUnavailable": "火山 Supabase 登录暂不可用。请返回工作台或选择其他登录方式。",
+    "volcengineSignInFailed": "未能完成火山 Supabase 登录。请选择火山 Supabase 重试。",
     "enterpriseSignInUnavailable": "组织登录未能完成。请重新发起组织登录。如果仍无法登录，请联系组织管理员。",
     "enterpriseTitle": "企业单点登录",
     "enterpriseHint": "当管理员配置了企业登录入口时，可直接使用企业身份继续。",

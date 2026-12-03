@@ -31,7 +31,7 @@ public class OAuth2LoginFailureHandler extends SimpleUrlAuthenticationFailureHan
                                          AuthenticationException exception)
             throws IOException, ServletException {
         String returnTo = oauthLoginFlowService.consumeReturnTo(request.getSession(false));
-        String redirectTarget = oauthLoginFlowService.resolveFailureRedirect(exception, returnTo);
+        String redirectTarget = oauthLoginFlowService.resolveFailureRedirect(request, exception, returnTo);
         log.warn("OAuth login failed: exceptionType={}, returnToPresent={}, redirectPath={}",
                 exception.getClass().getSimpleName(), returnTo != null, redirectTarget);
         if (redirectTarget != null) {

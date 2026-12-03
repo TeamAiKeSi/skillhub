@@ -70,6 +70,11 @@ describe('auth-route', () => {
     await expect(redirectAuthenticated({ search: { returnTo: '/dashboard/tokens' } })).resolves.toBeUndefined()
   })
 
+  it.each(['volcengineSignInFailed', 'volcengineUnavailable'])('keeps %s on the login page even with an active session', async (reason) => {
+    const guard = createRedirectAuthenticated(async () => ({ userId: 'user-1' }))
+    await expect(guard({ search: { reason, returnTo: '/skills' } })).resolves.toBeUndefined()
+  })
+
   it('redirects authenticated visitors to the requested local page', async () => {
     const redirectAuthenticated = createRedirectAuthenticated(async () => ({ userId: 'user-1' }))
 

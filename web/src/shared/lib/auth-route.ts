@@ -39,7 +39,8 @@ function resolveAuthenticatedReturnTo(value: unknown) {
 }
 
 export function createRedirectAuthenticated(getCurrentUser: () => Promise<unknown>) {
-  return async function redirectAuthenticated({ search }: { search: { returnTo?: string } }) {
+  return async function redirectAuthenticated({ search }: { search: { returnTo?: string; reason?: string } }) {
+    if (search.reason === 'volcengineSignInFailed' || search.reason === 'volcengineUnavailable') return
     let user: unknown
     try {
       user = await getCurrentUser()

@@ -160,6 +160,7 @@ class OAuth2LoginHandlersTest {
                     return value;
                 });
         org.mockito.Mockito.when(oauthLoginFlowService.resolveFailureRedirect(
+                        org.mockito.ArgumentMatchers.same(request),
                         org.mockito.ArgumentMatchers.any(),
                         org.mockito.ArgumentMatchers.eq("/settings/accounts")))
                 .thenReturn("/login?returnTo=%2Fsettings%2Faccounts");
