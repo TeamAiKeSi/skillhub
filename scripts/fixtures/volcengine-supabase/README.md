@@ -17,3 +17,7 @@ The output directory contains screenshots of the login page with the adapter dis
 ## Recorded fixture run
 
 On 2026-12-03 the runner passed with Chromium, Java 21, PostgreSQL 16 and Redis 7. The provider and header builds matched commits `991b4038` and `8378d35f`. All three browser sessions passed the callback and namespace checks. PostgreSQL reported two provider bindings and two distinct bound users. With the profile disabled both password registration and subsequent login passed. [Disabled login](evidence/disabled-login.png) · [Enabled login](evidence/login.png) · [Historical version after login](evidence/historical-version.png).
+
+### Cancelled and expired authorizations
+
+The DStack joint browser run used an isolated real Supabase Auth instance and a simulated Volcengine OAuth service. With the same test user already signed in to SkillHub, a short-lived authorization code expired before callback processing. The earlier build redirected through login and silently displayed the old resource. The corrected build stays on the existing login page, shows a retry notice, and preserves the pinned return target. A separate test declined first consent, observed the signed-out session and the same notice, then retried explicitly and returned to the historical version. [Login after an expired code](evidence/expired-code-retry.png).
