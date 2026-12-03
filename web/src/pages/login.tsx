@@ -47,9 +47,10 @@ export function LoginPage() {
   const passwordEnabled = localCapabilities?.passwordLoginEnabled
     ?? (localCapabilitiesError && !authMethodsError && authMethods?.some((method) => method.methodType === 'PASSWORD') === true)
   const effectiveLoginMode = passwordEnabled ? loginMode : 'organization'
-  const signInError = search.reason === 'accountDisabled'
-    ? t('error.auth.local.accountDisabled')
-    : search.reason === 'volcengineSignInFailed' ? t('login.volcengineSignInFailed') : null
+  let signInError
+  if (search.reason === 'accountDisabled') signInError = t('error.auth.local.accountDisabled')
+  if (search.reason === 'volcengineSignInFailed') signInError = t('login.volcengineSignInFailed')
+  if (search.reason === 'volcengineUnavailable') signInError = t('login.volcengineUnavailable')
   const bootstrapMethod = authMethods?.find((method) => method.methodType === 'SESSION_BOOTSTRAP')
   const hasOrganizationMethod = bootstrapConfig.enabled || enterpriseOidcConfig.enabled
   const hasExternalMethods = authMethods?.some((method) => method.methodType === 'OAUTH_REDIRECT')

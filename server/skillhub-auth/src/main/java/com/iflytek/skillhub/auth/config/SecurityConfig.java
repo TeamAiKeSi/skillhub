@@ -2,6 +2,7 @@ package com.iflytek.skillhub.auth.config;
 
 import com.iflytek.skillhub.auth.oauth.CustomOAuth2UserService;
 import com.iflytek.skillhub.auth.oauth.CustomOidcUserService;
+import com.iflytek.skillhub.auth.oauth.UnavailableVolcengineLoginFilter;
 import com.iflytek.skillhub.auth.oauth.DispatchingTokenResponseClient;
 import com.iflytek.skillhub.auth.oauth.OAuth2LoginFailureHandler;
 import com.iflytek.skillhub.auth.oauth.OAuth2LoginSuccessHandler;
@@ -23,6 +24,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestRedirectFilter;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -119,7 +122,7 @@ public class SecurityConfig {
      * CSRF rules for browser traffic, and method-level authorization.
      */
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http, ClientRegistrationRepository registrations) throws Exception {
         var csrfHandler = new CsrfTokenRequestAttributeHandler();
         csrfHandler.setCsrfRequestAttributeName(null);
         RequestMatcher csrfIgnoreMatcher = request -> {
@@ -182,6 +185,7 @@ public class SecurityConfig {
                 .invalidateHttpSession(true)
                 .deleteCookies(sessionCookieName)
             )
+            .addFilterBefore(new UnavailableVolcengineLoginFilter(registrations), OAuth2AuthorizationRequestRedirectFilter.class)
             .addFilterBefore(new ExpiredPublicSessionFilter(
                     routeSecurityPolicyRegistry, corruptSessionRemover, sessionCookieName), CsrfFilter.class)
             .addFilterBefore(scimBearerAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)

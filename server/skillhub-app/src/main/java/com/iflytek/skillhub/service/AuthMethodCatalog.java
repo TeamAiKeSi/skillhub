@@ -13,7 +13,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import org.springframework.boot.autoconfigure.security.oauth2.client.OAuth2ClientProperties;
 import org.springframework.stereotype.Service;
 
@@ -64,11 +63,7 @@ public class AuthMethodCatalog {
      * Checks whether an OAuth provider has a non-empty, non-placeholder client ID.
      */
     private boolean isValidOAuthProvider(OAuth2ClientProperties.Registration registration) {
-        String clientId = registration.getClientId();
-        if (clientId == null || clientId.isBlank()) {
-            return false;
-        }
-        return !clientId.toLowerCase(Locale.ROOT).contains("placeholder");
+        return OAuthLoginRedirectSupport.hasConfiguredClientId(registration.getClientId());
     }
 
     public List<AuthMethodResponse> listMethods(String returnTo) {

@@ -11,6 +11,11 @@ public final class OAuthLoginRedirectSupport {
     private OAuthLoginRedirectSupport() {
     }
 
+    public static boolean hasConfiguredClientId(String clientId) {
+        return clientId != null && !clientId.isBlank()
+                && !clientId.toLowerCase(java.util.Locale.ROOT).contains("placeholder");
+    }
+
     public static String sanitizeReturnTo(String candidate) {
         if (candidate == null || candidate.isBlank()) {
             return null;

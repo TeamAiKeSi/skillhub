@@ -499,6 +499,7 @@
     "tabEnterprise": "Organization login",
     "tabPersonal": "Personal login",
     "loginMode": "Login method",
+    "volcengineUnavailable": "Volcengine Supabase sign-in is unavailable. Return to your workspace or choose another sign-in method.",
     "volcengineSignInFailed": "Volcengine Supabase sign-in was not completed. Choose Volcengine Supabase to try again.",
     "enterpriseSignInUnavailable": "Organization sign-in could not be completed. Start organization sign-in again. If the problem persists, contact your organization administrator.",
     "enterpriseTitle": "Enterprise SSO",
