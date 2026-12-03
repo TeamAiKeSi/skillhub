@@ -78,7 +78,7 @@ async function respond(req, res) {
     const match = /^Bearer (.+)$/.exec(req.headers.authorization ?? '')
     assert.ok(match && tokens.has(match[1]), 'issued access token')
     counts.userinfo++
-    replyJson(res, { sub: tokens.get(match[1]), name: 'OAuth Fixture', email: 'oauth-fixture@example.test' })
+    replyJson(res, { sub: tokens.get(match[1]), name: 'OAuth Fixture', email: 'oauth-fixture@example.test', email_verified: true })
     return
   }
   res.writeHead(404).end()
@@ -112,6 +112,7 @@ async function login(browser, capture) {
     assert.equal(me.status(), 200)
     const { data } = await me.json()
     assert.equal(data.oauthProvider, provider)
+    assert.equal(data.email, 'oauth-fixture@example.test')
     assert.ok(data.userId)
     const restricted = await page.request.get(app + '/api/v1/skills/oauth-fixture-team/oauth-fixture-private')
     assert.equal(restricted.status(), 403)
