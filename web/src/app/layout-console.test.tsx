@@ -8,6 +8,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 let presentationSettings: SitePresentationSettings | undefined
 let pathname = '/dashboard'
+let signedIn = true
+let searchStr = ''
+let fullPath = '/dashboard'
 let resolvedPathname = '/dashboard'
 let roles: string[] = []
 let canChangePassword = false
@@ -15,8 +18,12 @@ let namespaceRole: 'OWNER' | 'ADMIN' | 'MEMBER' | undefined
 
 vi.mock('@tanstack/react-router', () => ({
   Outlet: () => <div data-testid="outlet">page-content</div>,
-  Link: ({ children, to, ...props }: { children: ReactNode; to: string }) => <a href={to} {...props}>{children}</a>,
-  useRouterState: () => ({ pathname, resolvedPathname }),
+  Link: ({ children, to, search, ...props }: { children: ReactNode; to: string; search?: { returnTo?: string } }) => <a href={search?.returnTo ? `${to}?returnTo=${encodeURIComponent(search.returnTo)}` : to} {...props}>{children}</a>,
+  useRouterState: ({ select }: { select: (state: unknown) => unknown }) => select({
+    location: { pathname, href: pathname + searchStr },
+    resolvedLocation: { pathname: resolvedPathname },
+    matches: [{ fullPath }],
+  }),
 }))
 vi.mock('react-i18next', async () => ({
   ...await vi.importActual<typeof import('react-i18next')>('react-i18next'),
@@ -27,7 +34,7 @@ vi.mock('@/shared/hooks/use-site-presentation', async (original) => {
   return { ...actual, useSitePresentation: () => ({ settings: presentationSettings ?? actual.defaultSitePresentation() }) }
 })
 vi.mock('@/shared/hooks/use-namespace-queries', () => ({ useMyNamespaces: () => ({ data: namespaceRole ? [{ type: 'TEAM', currentUserRole: namespaceRole, status: 'ACTIVE', slug: 'design' }] : [] }) }))
-vi.mock('@/features/auth/use-auth', () => ({ useAuth: () => ({ user: { userId: 'test-reader', displayName: 'Reader', platformRoles: roles, canChangePassword }, isLoading: false }) }))
+vi.mock('@/features/auth/use-auth', () => ({ useAuth: () => ({ user: signedIn ? { userId: 'test-reader', displayName: 'Reader', platformRoles: roles, canChangePassword } : null, isLoading: false }) }))
 vi.mock('@/shared/components/language-switcher', () => ({ LanguageSwitcher: () => null }))
 vi.mock('@/shared/components/theme-toggle', () => ({ ThemeToggle: () => null }))
 vi.mock('@/shared/components/user-menu', () => ({ UserMenu: () => null }))
@@ -36,10 +43,32 @@ vi.mock('@/features/notification/notification-bell', () => ({ NotificationBell: 
 import { APP_FRAME_CLASS_NAME } from '@/shared/lib/layout-frame'
 import { Layout } from './layout'
 
-beforeEach(() => { presentationSettings = undefined; pathname = '/dashboard'; resolvedPathname = pathname; roles = []; canChangePassword = false; namespaceRole = undefined })
+beforeEach(() => {
+  presentationSettings = undefined
+  signedIn = true
+  searchStr = ''
+  fullPath = '/dashboard'
+  pathname = '/dashboard'
+  resolvedPathname = pathname
+  roles = []
+  canChangePassword = false
+  namespaceRole = undefined
+})
 afterEach(cleanup)
 
 describe('shared console layout composition', () => {
+  it('returns anonymous header logins to the selected skill version', () => {
+    signedIn = false
+    pathname = '/space/global/example'
+    resolvedPathname = pathname
+    fullPath = '/space/$namespace/$slug'
+    searchStr = '?version=1.0.0'
+    render(<Layout />)
+    const login = within(screen.getByRole('banner')).getByRole('link', { name: 'nav.login' })
+    expect(new URL(login.getAttribute('href')!, 'http://localhost').searchParams.get('returnTo'))
+      .toBe('/space/global/example?version=1.0.0')
+  })
+
   it('binds footer copy and hides groups without empty desktop columns', () => {
     presentationSettings = defaultSitePresentation()
     for (const slot of Object.keys(PRESENTATION_CONTENT.footer)) presentationSettings.sections.footer.texts[slot] = { en: `footer-${slot}` }

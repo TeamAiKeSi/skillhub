@@ -1,0 +1,19 @@
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          volcengine-supabase:
+            client-id: ${OAUTH2_VOLCENGINE_SUPABASE_CLIENT_ID}
+            client-secret: ${OAUTH2_VOLCENGINE_SUPABASE_CLIENT_SECRET}
+            client-authentication-method: client_secret_basic
+            authorization-grant-type: authorization_code
+            scope: [email, profile]
+            redirect-uri: "${OAUTH2_VOLCENGINE_SUPABASE_REDIRECT_URI:{baseUrl}/login/oauth2/code/{registrationId}}"
+            client-name: 火山 Supabase
+        provider:
+          volcengine-supabase:
+            authorization-uri: ${OAUTH2_VOLCENGINE_SUPABASE_PROJECT_URL}/auth/v1/oauth/authorize
+            token-uri: ${OAUTH2_VOLCENGINE_SUPABASE_PROJECT_URL}/auth/v1/oauth/token
+            user-info-uri: ${OAUTH2_VOLCENGINE_SUPABASE_PROJECT_URL}/auth/v1/oauth/userinfo
+            user-name-attribute: sub

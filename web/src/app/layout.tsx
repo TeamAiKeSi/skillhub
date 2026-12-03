@@ -32,10 +32,13 @@ const FOOTER_LINK_CLASS_NAME = 'group relative inline-flex py-0.5 transition-col
 export function Layout() {
   const { settings: presentation } = useSitePresentation()
   const { t, i18n } = useTranslation()
-  const { pathname, resolvedPathname } = useRouterState({
+  const { pathname, resolvedPathname, skillReturnTo } = useRouterState({
     select: (s) => ({
       pathname: s.location.pathname,
       resolvedPathname: s.resolvedLocation?.pathname,
+      skillReturnTo: s.matches.some(match => match.fullPath === '/space/$namespace/$slug')
+        ? s.location.href
+        : undefined,
     }),
   })
   const { user, isLoading } = useAuth()
@@ -185,6 +188,7 @@ export function Layout() {
           ) : !isAuthEntryRoute ? (
             <Link data-analytics-id="auth.login.open"
               to="/login"
+              search={{ returnTo: skillReturnTo }}
               className="hover:opacity-80 transition-opacity"
             >
               {t('nav.login')}
