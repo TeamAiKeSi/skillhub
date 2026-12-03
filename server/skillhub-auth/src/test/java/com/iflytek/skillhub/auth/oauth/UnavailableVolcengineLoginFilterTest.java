@@ -7,12 +7,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class UnavailableVolcengineLoginFilterTest {
 
@@ -37,8 +36,7 @@ class UnavailableVolcengineLoginFilterTest {
 
     @Test
     void placeholderClientDoesNotCarryAnExternalReturnTarget() throws Exception {
-        var client = mock(ClientRegistration.class);
-        when(client.getClientId()).thenReturn("local-placeholder");
+        var client = registration("local-placeholder");
         var filter = new UnavailableVolcengineLoginFilter(id -> client);
         var request = new MockHttpServletRequest("GET", START_PATH);
         request.setParameter("returnTo", "//example.invalid/outside");
@@ -51,14 +49,23 @@ class UnavailableVolcengineLoginFilterTest {
 
     @Test
     void passesThroughConfiguredLoginAndAllOtherRequests() throws Exception {
-        var client = mock(ClientRegistration.class);
-        when(client.getClientId()).thenReturn("test-client");
+        var client = registration("test-client");
         ClientRegistrationRepository enabled = id -> client;
         ClientRegistrationRepository disabled = id -> null;
         assertPassedThrough(enabled, "GET", START_PATH);
         assertPassedThrough(disabled, "GET", "/api/v1/auth/me");
         assertPassedThrough(disabled, "POST", START_PATH);
         assertPassedThrough(disabled, "GET", START_PATH + "-other");
+    }
+
+    private ClientRegistration registration(String clientId) {
+        return ClientRegistration.withRegistrationId("volcengine-supabase")
+                .clientId(clientId)
+                .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
+                .redirectUri("{baseUrl}/login/oauth2/code/{registrationId}")
+                .authorizationUri("https://example.invalid/authorize")
+                .tokenUri("https://example.invalid/token")
+                .build();
     }
 
     private void assertPassedThrough(ClientRegistrationRepository registrations, String method, String path)
