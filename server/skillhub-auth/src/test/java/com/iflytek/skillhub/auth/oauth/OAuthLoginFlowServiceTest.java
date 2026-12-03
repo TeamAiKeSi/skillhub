@@ -409,11 +409,34 @@ class OAuthLoginFlowServiceTest {
         );
 
         String redirect = service.resolveFailureRedirect(
+                new MockHttpServletRequest(),
                 new OAuth2AuthenticationException(new OAuth2Error("access_denied")),
                 "/settings/accounts"
         );
 
         assertThat(redirect).isEqualTo("/access-denied");
+    }
+
+    @Test
+    void volcengineCallbackOffersExplicitRetryAfterTokenFailureOrDeclinedConsent() {
+        OAuthLoginFlowService service = new OAuthLoginFlowService(
+                List.of(), mock(AccessPolicy.class), mock(IdentityBindingService.class));
+        var request = new MockHttpServletRequest("GET", "/registry/login/oauth2/code/volcengine-supabase");
+        request.setContextPath("/registry");
+        var grantFailure = new OAuth2AuthenticationException(new OAuth2Error("invalid_grant"));
+        var denied = new OAuth2AuthenticationException(new OAuth2Error("access_denied"));
+
+        assertThat(service.resolveFailureRedirect(request, grantFailure, "/space/team/skill?version=1.0.0"))
+                .isEqualTo("/login?reason=volcengineSignInFailed&returnTo=%2Fspace%2Fteam%2Fskill%3Fversion%3D1.0.0");
+        assertThat(service.resolveFailureRedirect(request, denied, null)).isEqualTo("/access-denied");
+        request.setParameter("error", "access_denied");
+        assertThat(service.resolveFailureRedirect(request, denied, null)).isEqualTo("/login?reason=volcengineSignInFailed");
+        assertThat(service.resolveFailureRedirect(request, new AccountMergedException(), "/"))
+                .isEqualTo("/access-denied");
+
+        request.setRequestURI("/registry/login/oauth2/code/github");
+        assertThat(service.resolveFailureRedirect(request, grantFailure, "/settings"))
+                .isEqualTo("/login?returnTo=%2Fsettings");
     }
 
     @Test
@@ -424,7 +447,7 @@ class OAuthLoginFlowServiceTest {
                 mock(IdentityBindingService.class)
         );
 
-        assertThat(service.resolveFailureRedirect(new AccountMergedException(), null))
+        assertThat(service.resolveFailureRedirect(new MockHttpServletRequest(), new AccountMergedException(), null))
                 .isEqualTo("/access-denied");
     }
 
@@ -436,7 +459,7 @@ class OAuthLoginFlowServiceTest {
                 mock(IdentityBindingService.class)
         );
 
-        assertThat(service.resolveFailureRedirect(new SystemAccountLoginException(), null))
+        assertThat(service.resolveFailureRedirect(new MockHttpServletRequest(), new SystemAccountLoginException(), null))
                 .isEqualTo("/access-denied");
     }
 

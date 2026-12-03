@@ -47,7 +47,9 @@ export function LoginPage() {
   const passwordEnabled = localCapabilities?.passwordLoginEnabled
     ?? (localCapabilitiesError && !authMethodsError && authMethods?.some((method) => method.methodType === 'PASSWORD') === true)
   const effectiveLoginMode = passwordEnabled ? loginMode : 'organization'
-  const disabledMessage = search.reason === 'accountDisabled' ? t('error.auth.local.accountDisabled') : null
+  const signInError = search.reason === 'accountDisabled'
+    ? t('error.auth.local.accountDisabled')
+    : search.reason === 'volcengineSignInFailed' ? t('login.volcengineSignInFailed') : null
   const bootstrapMethod = authMethods?.find((method) => method.methodType === 'SESSION_BOOTSTRAP')
   const hasOrganizationMethod = bootstrapConfig.enabled || enterpriseOidcConfig.enabled
   const hasExternalMethods = authMethods?.some((method) => method.methodType === 'OAUTH_REDIRECT')
@@ -96,9 +98,9 @@ export function LoginPage() {
           </p>
         </div>
 
-        {disabledMessage ? (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            {disabledMessage}
+        {signInError ? (
+          <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            {signInError}
           </div>
         ) : null}
         {enterpriseUnavailable ? (
