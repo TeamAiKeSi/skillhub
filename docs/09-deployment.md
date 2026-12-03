@@ -440,6 +440,45 @@ services:
   `skillhub.access-policy.mode` 设为 `EMAIL_DOMAIN`，该策略会拒绝所有未验证邮箱，
   这两个入口的登录将一律失败。启用它们时请保留默认的 `OPEN` 或改用其他准入模式。
 
+  **火山 Supabase OAuth（可选）**。后端默认不注册此入口。使用隔离的火山托管
+  Supabase 项目，开启 OAuth Server，在项目的 Site URL 与 Authorization Path
+  对应页面实现用户授权，并创建支持 HTTP Basic 客户端认证的 confidential OAuth 应用。
+  将 SkillHub 的完整回调 URL 登记到该应用。上游配置见[火山 OAuth 授权流程](https://docs.volcengine.com/docs/aidap/supabase-oauth-authorization-process?lang=zh)。
+
+  在后端进程的现有 Spring profiles 中加入 `volcengine-supabase`。下面是
+  `compose.release.yml` 的 Compose override 示例。将示例保存为
+  `compose.volcengine-supabase.yml`，启动测试实例时同时指定两个 Compose 文件。
+  通过受控测试环境注入变量，项目 URL 取 HTTPS 根地址，结尾不带斜杠。
+
+  ```yaml
+  services:
+    server:
+      environment:
+        SPRING_PROFILES_INCLUDE: volcengine-supabase
+        OAUTH2_VOLCENGINE_SUPABASE_PROJECT_URL: ${OAUTH2_VOLCENGINE_SUPABASE_PROJECT_URL:?}
+        OAUTH2_VOLCENGINE_SUPABASE_API_KEY: ${OAUTH2_VOLCENGINE_SUPABASE_API_KEY:?}
+        OAUTH2_VOLCENGINE_SUPABASE_CLIENT_ID: ${OAUTH2_VOLCENGINE_SUPABASE_CLIENT_ID:?}
+        OAUTH2_VOLCENGINE_SUPABASE_CLIENT_SECRET: ${OAUTH2_VOLCENGINE_SUPABASE_CLIENT_SECRET:?}
+        OAUTH2_VOLCENGINE_SUPABASE_REDIRECT_URI: https://skillhub.example.test/login/oauth2/code/volcengine-supabase
+  ```
+
+  `API_KEY` 使用项目公开 anon key，勿使用 service-role key。回调示例需改成
+  实例实际地址。已有 `SPRING_PROFILES_INCLUDE` 时在原列表后追加该 profile。
+  单个 SkillHub 实例中的此 Provider 对应一个固定的 Supabase 项目；
+  更换项目需要迁移身份绑定，因为 `sub` 的命名空间属于该项目。
+
+  在隔离环境执行以下验收，并将真实托管结果与模拟端记录分开：
+
+  1. 未启用该 profile 时检查登录页无“火山 Supabase”，并验证原有登录入口。
+     启用后从某个含两个已发布版本的 Skill 打开旧版固定链接，在详情页发起登录。
+  2. 选择“火山 Supabase”。授权页请求应包含 `scope=email profile`、`state` 和
+     S256 challenge。通过项目授权页后应返回登记的回调地址，再回到同一 Skill 的旧版。
+     在当前浏览器会话检查 `/api/v1/auth/me` 返回成功。
+  3. 退出并以同一账号重登，两次返回的 SkillHub 用户 ID 应一致。使用另一个具有相同邮箱
+     但不同 `sub` 的受控账号时，用户 ID 应不同。确认登录用户仍无法读取无权限的私有空间内容。
+  4. 只保留脱敏后的版本地址、授权结果、会话与权限状态及账号相同性检查结论。
+     取消该 profile 并重启测试实例，复核现有登录方式。
+
   启用飞书前，使用一个测试租户完成一次真实回调验收。不要把真实 client secret
   写入仓库、报告或聊天记录；只在受控的 `.env.release`、CI Secret 或 Kubernetes
   Secret 中注入：
