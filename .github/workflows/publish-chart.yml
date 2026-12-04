@@ -22,7 +22,7 @@ jobs:
   release:
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      startsWith(github.ref_name, 'v') ||
+      (startsWith(github.ref_name, 'v') && !startsWith(github.ref_name, 'vationx-')) ||
       startsWith(github.ref_name, 'chart-v') ||
       startsWith(github.ref_name, 'helm-v')
     runs-on: ubuntu-latest

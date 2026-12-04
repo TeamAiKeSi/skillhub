@@ -2,7 +2,7 @@ name: AI Release Notes
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["v[0-9]*"]
   workflow_dispatch:
     inputs:
       tag:
